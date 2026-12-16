@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central de qualidade operacional</title>
+<style>
+:root{--or:#EE4D2D;--or-d:#C73A1D;--or-l:#FDE8E3;--bg:#F5F5F5;--card:#fff;--ink:#222;--mut:#6b6b6b;--line:#e3e3e3;--ok:#2E7D32;--okb:#E4F3E5;--bad:#C62828;--badb:#FBE4E4}
+@media (prefers-color-scheme:dark){:root{--or-l:#4a2218;--bg:#161616;--card:#222;--ink:#f1f1f1;--mut:#a5a5a5;--line:#383838;--ok:#7bd37f;--okb:#1d3a1f;--bad:#ff8a80;--badb:#4a1f1f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--or);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mascot{width:48px;height:48px;border-radius:50%;border:2px dashed #fff;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;cursor:pointer;overflow:hidden;flex-shrink:0;color:#fff;padding:0}
+.mascot img{width:100%;height:100%;object-fit:cover}
+header h1{font-size:18px;margin:0;font-weight:600}
+header small{display:block;opacity:.9;font-size:12px}
+.sp{flex:1}
+nav{background:var(--card);border-bottom:1px solid var(--line);padding:0 16px;display:flex;gap:4px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
+nav button[aria-selected=true]{color:var(--or);border-color:var(--or)}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+.panel[hidden]{display:none}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:15px;margin:0 0 12px}
+.kpi{border-top:3px solid var(--or)}
+.kpi span{color:var(--mut);font-size:12px}
+.kpi b{display:block;font-size:26px;line-height:1.2}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg label{margin:0;padding:5px 10px;cursor:pointer;color:var(--ink);font-size:12px}
+.seg input{position:absolute;opacity:0;width:0}
+.seg input:checked+span{font-weight:700}
+.seg label:has(input[value=c]:checked){background:var(--okb);color:var(--ok)}
+.seg label:has(input[value=n]:checked){background:var(--badb);color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.btn.pri:hover{background:var(--or-d)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.bar{display:grid;grid-template-columns:34px 1fr 48px;gap:10px;align-items:center;margin:8px 0}
+.bar div{height:12px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or)}
+.bar i.low{background:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600}
+.tag{padding:2px 8px;border-radius:5px;font-size:12px;font-weight:600}
+.tag.ok{background:var(--okb);color:var(--ok)}.tag.bad{background:var(--badb);color:var(--bad)}
+.empty{color:var(--mut);padding:10px 0}
+.scroll{overflow-x:auto}
+.note{background:var(--or-l);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <button class="mascot" id="mascot" title="Clique para carregar a imagem do mascote" aria-label="Carregar imagem do mascote">Adicionar mascote</button>
+  <input type="file" id="mascotFile" accept="image/*" hidden>
+  <div><h1>Central de qualidade operacional</h1><small>Coleta, auditoria e consolidação por turno</small></div>
+  <div class="sp"></div>
+</header>
+<nav role="tablist">
+  <button role="tab" id="t1" aria-selected="true" aria-controls="p1">Coleta e auditoria</button>
+  <button role="tab" id="t2" aria-selected="false" aria-controls="p2">Dashboard consolidado</button>
+</nav>
+<main>
+<section class="panel" id="p1" role="tabpanel">
+  <div class="grid g2">
+    <div class="card">
+      <h2>Nova auditoria</h2>
+      <div class="row2">
+        <div><label for="area">Área</label><select id="area"></select></div>
+        <div><label for="turno">Turno</label><select id="turno"></select></div>
+      </div>
+      <div class="row2">
+        <div><label for="equip">Equipamento ou local</label><input id="equip" placeholder="ex.: Coletor 014"></div>
+        <div><label for="aud">Auditor</label><input id="aud" placeholder="seu nome"></div>
+      </div>
+      <label>Checklist</label>
+      <div id="checklist"></div>
+      <label for="obs">Observação</label>
+      <textarea id="obs" rows="2"></textarea>
+      <div class="btns">
+        <button class="btn pri" id="save">Salvar auditoria</button>
+        <button class="btn" id="pack">Gerar pacote para enviar</button>
+      </div>
+      <div class="note" id="msg1">Os dados ficam neste aparelho. Para juntar com os de outros auditores, gere o pacote e envie para quem consolida.</div>
+    </div>
+    <div class="card">
+      <h2>Auditorias deste aparelho</h2>
+      <div id="locais"></div>
+    </div>
+  </div>
+</section>
+<section class="panel" id="p2" role="tabpanel" hidden>
+  <div class="card" style="margin-bottom:14px">
+    <h2>Juntar auditorias</h2>
+    <div class="btns" style="margin-top:0">
+      <label class="btn pri" style="margin:0;color:#fff;cursor:pointer">Importar pacotes<input type="file" id="imp" accept=".json,application/json" multiple hidden></label>
+      <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:13px"><input type="checkbox" id="incl" checked style="width:auto"> Incluir as deste aparelho</label>
+      <button class="btn" id="clrImp">Limpar importados</button>
+    </div>
+    <div class="note" id="msg2">Nenhum pacote importado ainda.</div>
+  </div>
+  <div class="grid g4" style="margin-bottom:14px" id="kpis"></div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card"><h2>Conformidade por turno</h2><div id="bars"></div></div>
+    <div class="card">
+      <h2>Enviar para outro dashboard</h2>
+      <p style="color:var(--mut);margin:0">Baixe o consolidado no formato que o outro sistema aceita.</p>
+      <div class="btns">
+        <button class="btn pri" id="xcsv">CSV (Excel)</button>
+        <button class="btn" id="xjson">JSON</button>
+        <button class="btn" id="xcopy">Copiar tabela</button>
+      </div>
+    </div>
+  </div>
+  <div class="card scroll"><h2>Auditorias consolidadas</h2><div id="tbl"></div></div>
+</section>
+</main>
+<script>
+// ====== CONFIGURAÇÃO: edite aqui para ajustar o site ======
+const AREAS=["Recebimento","Armazenagem","Separação","Expedição"];
+const TURNOS=["T1","T2","T3","T4"];
+const ITENS=["Equipamento funcionando sem falhas","Identificação (etiqueta) legível","Área limpa e organizada","Procedimento seguido corretamente"];
+// ===========================================================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let locais=LS.get("cq_locais",[]), importados=LS.get("cq_imp",[]);
+const opt=a=>a.map(x=>`<option>${esc(x)}</option>`).join("");
+$("area").innerHTML=opt(AREAS);$("turno").innerHTML=opt(TURNOS);
+$("checklist").innerHTML=ITENS.map((t,i)=>`<div class="item"><span>${esc(t)}</span><div class="seg"><label><input type="radio" name="i${i}" value="c" checked><span>Conforme</span></label><label><input type="radio" name="i${i}" value="n"><span>Não conforme</span></label></div></div>`).join("");
+// abas
+function tab(n){[1,2].forEach(i=>{$("t"+i).setAttribute("aria-selected",i===n);$("p"+i).hidden=i!==n});if(n===2)render()}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+// mascote
+function showMascot(){const d=LS.get("cq_mascot",null);$("mascot").innerHTML=d?`<img src="${d}" alt="Mascote">`:"Adicionar mascote"}
+$("mascot").onclick=()=>$("mascotFile").click();
+$("mascotFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{LS.set("cq_mascot",r.result);showMascot()};r.readAsDataURL(f)};
+showMascot();
+// salvar
+function saveLocal(){LS.set("cq_locais",locais)}
+$("save").onclick=()=>{
+  const equip=$("equip").value.trim();
+  if(!equip){$("msg1").textContent="Informe o equipamento ou local antes de salvar.";$("equip").focus();return}
+  const itens=ITENS.map((t,i)=>({item:t,ok:document.querySelector(`input[name=i${i}]:checked`).value==="c"}));
+  locais.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),data:new Date().toISOString(),area:$("area").value,turno:$("turno").value,equip,auditor:$("aud").value.trim(),itens,obs:$("obs").value.trim()});
+  saveLocal();$("equip").value="";$("obs").value="";
+  document.querySelectorAll("#checklist input[value=c]").forEach(r=>r.checked=true);
+  $("msg1").textContent="Auditoria salva neste aparelho.";renderLocais();
+};
+function renderLocais(){
+  $("locais").innerHTML=locais.length?locais.map((a,i)=>{const nc=a.itens.filter(x=>!x.ok).length;return `<div class="item"><span><b>${esc(a.equip)}</b> · ${esc(a.turno)} · ${esc(a.area)}<br><small style="color:var(--mut)">${new Date(a.data).toLocaleString("pt-BR")}</small></span><span><span class="tag ${nc?"bad":"ok"}">${nc?nc+" falha"+(nc>1?"s":""):"ok"}</span> <button class="btn sm" data-del="${i}" aria-label="Excluir">Excluir</button></span></div>`}).join(""):'<div class="empty">Nenhuma auditoria ainda. Preencha o formulário ao lado.</div>';
+}
+$("locais").onclick=e=>{const i=e.target.dataset.del;if(i===undefined)return;locais.splice(+i,1);saveLocal();renderLocais()};
+// pacote
+function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$("pack").onclick=()=>{if(!locais.length){$("msg1").textContent="Salve pelo menos uma auditoria para gerar o pacote.";return}
+  download("pacote-auditoria-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({versao:1,geradoEm:new Date().toISOString(),auditorias:locais},null,1),"application/json");
+  $("msg1").textContent="Pacote gerado. Envie o arquivo para quem faz a consolidação."};
+// importar
+$("imp").onchange=async e=>{
+  let novos=0,erros=0;const ids=new Set(importados.map(a=>a.id));
+  for(const f of e.target.files){try{const j=JSON.parse(await f.text());(j.auditorias||[]).forEach(a=>{if(a&&a.id&&a.itens&&!ids.has(a.id)){ids.add(a.id);importados.push(a);novos++}})}catch(x){erros++}}
+  LS.set("cq_imp",importados);e.target.value="";
+  $("msg2").textContent=`${novos} auditoria(s) nova(s) importada(s)`+(erros?`. ${erros} arquivo(s) não puderam ser lidos.`:".");render();
+};
+$("clrImp").onclick=()=>{importados=[];LS.set("cq_imp",[]);$("msg2").textContent="Importados removidos.";render()};
+$("incl").onchange=render;
+// consolidado
+const all=()=>{const m=new Map();importados.forEach(a=>m.set(a.id,a));if($("incl").checked)locais.forEach(a=>m.set(a.id,a));return [...m.values()].sort((a,b)=>b.data.localeCompare(a.data))};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function render(){
+  const d=all();let it=0,ok=0,nc=0;const eq=new Set();
+  d.forEach(a=>{a.itens.forEach(x=>{it++;if(x.ok)ok++});if(a.itens.some(x=>!x.ok)){nc++;eq.add(a.equip)}});
+  $("kpis").innerHTML=[["Auditorias",d.length],["Conformidade",d.length?pct(ok,it)+"%":"—"],["Com não conformidade",nc],["Equipamentos com falha",eq.size]].map(k=>`<div class="card kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
+  $("bars").innerHTML=TURNOS.map(t=>{const x=d.filter(a=>a.turno===t);let i=0,o=0;x.forEach(a=>a.itens.forEach(y=>{i++;if(y.ok)o++}));const p=pct(o,i);return `<div class="bar"><b>${t}</b><div><i class="${x.length&&p<85?"low":""}" style="width:${x.length?p:0}%"></i></div><span>${x.length?p+"%":"—"}</span></div>`}).join("")+'<div style="color:var(--mut);font-size:12px">Barra vermelha: conformidade abaixo de 85%.</div>';
+  $("tbl").innerHTML=d.length?`<table><thead><tr><th>Data</th><th>Turno</th><th>Área</th><th>Equipamento</th><th>Auditor</th><th>Resultado</th></tr></thead><tbody>${d.slice(0,100).map(a=>{const n=a.itens.filter(x=>!x.ok).length;return `<tr><td>${new Date(a.data).toLocaleDateString("pt-BR")}</td><td>${esc(a.turno)}</td><td>${esc(a.area)}</td><td>${esc(a.equip)}</td><td>${esc(a.auditor)}</td><td><span class="tag ${n?"bad":"ok"}">${n?n+" falha"+(n>1?"s":""):"conforme"}</span></td></tr>`}).join("")}</tbody></table>`:'<div class="empty">Sem dados. Importe pacotes de auditores ou salve auditorias na primeira aba.</div>';
+}
+// exportar
+function rows(){const h=["data","turno","area","equipamento","auditor","itens_nao_conformes","observacao"];const r=all().map(a=>[a.data.slice(0,10),a.turno,a.area,a.equip,a.auditor,a.itens.filter(x=>!x.ok).map(x=>x.item).join(" | "),a.obs]);return [h,...r]}
+const csv=()=>rows().map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(";")).join("\r\n");
+$("xcsv").onclick=()=>download("consolidado-qualidade.csv","\ufeff"+csv(),"text/csv;charset=utf-8");
+$("xjson").onclick=()=>download("consolidado-qualidade.json",JSON.stringify({geradoEm:new Date().toISOString(),auditorias:all()},null,1),"application/json");
+$("xcopy").onclick=async()=>{try{await navigator.clipboard.writeText(rows().map(r=>r.join("\t")).join("\n"));$("msg2").textContent="Tabela copiada. Cole no Excel ou na planilha."}catch(e){$("msg2").textContent="Não foi possível copiar. Use o CSV."}};
+renderLocais();
+</script>
+</body>
+</html>
